@@ -85,6 +85,7 @@
     git
     kitty
     gcc
+    fish
   ];
 
   # Configure keymap in X11
