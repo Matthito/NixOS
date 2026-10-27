@@ -6,9 +6,6 @@
       ./hardware-configuration.nix
     ];
 
-  services.spice-vdagentd.enable = true;
-  services.qemuGuest.enable = true;
-
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
@@ -42,7 +39,6 @@
  
   # Enable the X11 windowing system.
   # services.xserver.enable = true;
-
   programs.hyprland.enable = true;
  
   programs.fish.enable = true;
@@ -59,6 +55,9 @@
     desktopManager.plasma6.enable = true;
     #displayManager.sddm.enable = true;
     displayManager.sddm.wayland.enable = true;
+    spice-vdagentd.enable = true;
+    qemuGuest.enable = true;
+    spice-webdavd.enable = true;
   };  
 
   environment.systemPackages = with pkgs; [
