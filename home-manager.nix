@@ -1,4 +1,4 @@
-{ pkgs, serpantinum, ... }:
+{ config, pkgs, serpantinum, ... }:
 
 {
   imports = [
@@ -12,7 +12,7 @@
     systemd.enable = true;
 
     settings = {
-      wallpaperDir = "/home/matthieu/Pictures/Wallpapers";
+      wallpaperDir = "${config.home.homeDirectory}/Pictures/Wallpapers";
 
       general = {
 	language = "en";
