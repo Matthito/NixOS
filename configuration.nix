@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, caelestia-shell, ... }:
 
 {
   imports =
@@ -39,7 +39,10 @@
  
   # Enable the X11 windowing system.
   # services.xserver.enable = true;
-  programs.hyprland.enable = true;
+  programs.hyprland = {
+    enable = true;
+    withUWSM = true;
+  };
  
   programs.fish.enable = true;
   
@@ -49,14 +52,21 @@
   
   fonts.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
+    adwaita-fonts
   ];
 
   services = {
     desktopManager.plasma6.enable = true;
-    #displayManager.sddm.enable = true;
+    displayManager.sddm.enable = true;
     displayManager.sddm.wayland.enable = true;
+    displayManager.defaultSession = "hyprland-uwsm";
+    displayManager.sddm.settings = {
+      Users = {
+        RememberLastUser = false;
+        RememberLastSession = false;
+      };
+    };
     spice-vdagentd.enable = true;
-    qemuGuest.enable = true;
     spice-webdavd.enable = true;
   };  
 
@@ -84,31 +94,32 @@
     git
     kitty
     gcc
-    fish
+    caelestia-shell.packages.${pkgs.stdenv.hostPlatform.system}.with-cli
   ];
 
-  # Configure keymap in X11
-  # services.xserver.xkb.layout = "us";
+  # Configure keymap in X11 / Wayland greeter
+  services.xserver.xkb.layout = "fr";
   # services.xserver.xkb.options = "eurosign:e,caps:escape";
 
   # Enable CUPS to print documents.
-   services.printing.enable = true;
+  services.printing.enable = true;
 
   # Enable sound.
-   services.pulseaudio.enable = false;
-  # OR
-  # services.pipewire = {
-  #   enable = true;
-  #   pulse.enable = true;
-  # };
+  services.pulseaudio.enable = false;
+  security.rtkit.enable = true;
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    pulse.enable = true;
+  };
 
   # Enable touchpad support (enabled default in most desktopManager).
-   services.libinput.enable = true;
+  services.libinput.enable = true;
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.matthieu = {
     isNormalUser = true;
-    extraGroups = [ "wheel" ]; # Enable ‘sudo’ for the user.
+    extraGroups = [ "networkmanager" "wheel" ]; # Enable ‘sudo’ for the user.
     packages = with pkgs; [
       tree
     ];
@@ -119,6 +130,13 @@
     description = "hyprland-serpantinum user";
     extraGroups = [ "networkmanager" "wheel" ];
     initialPassword = "busters";
+  };
+
+  users.users.matth-caelestia = {
+    isNormalUser = true;
+    description = "matth caelestia";
+    extraGroups = [ "networkmanager" "wheel" ];
+    initialPassword = "nixbusters";
   };
 
   # List packages installed in system profile.

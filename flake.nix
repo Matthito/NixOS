@@ -8,12 +8,16 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     serpantinum.url = "github:ilyamiro/serpantinum";
+    caelestia-shell = {
+      url = "github:caelestia-dots/shell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, home-manager, serpantinum, ... }: {
+  outputs = { self, nixpkgs, home-manager, serpantinum, caelestia-shell, ... }: {
     nixosConfigurations.nixos-matth = nixpkgs.lib.nixosSystem {
       system = "aarch64-linux";
-      specialArgs = { inherit serpantinum; };
+      specialArgs = { inherit serpantinum caelestia-shell; };
       modules = [
         ./configuration.nix
         serpantinum.nixosModules.default
@@ -22,9 +26,10 @@
           home-manager = {
             useGlobalPkgs = true;
             useUserPackages = true;
-            extraSpecialArgs = { inherit serpantinum; };
+            extraSpecialArgs = { inherit serpantinum caelestia-shell; };
             users.matthieu = import ./home-manager.nix;
             users.matth = import ./home-manager.nix;
+            users.matth-caelestia = import ./home-manager.nix;
             backupFileExtension = "backup";
           };
         }
