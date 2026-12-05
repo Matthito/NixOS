@@ -11,7 +11,7 @@
   # Serpantinum uniquement pour l'utilisateur matth
   programs.serpantinum = lib.mkIf (config.home.username == "matth") {
     enable = true;
-    systemd.enable = true;
+    systemd.enable = false; # Géré via le service UWSM dans configuration.nix
 
     settings = {
       wallpaperDir = "${config.home.homeDirectory}/Pictures/Wallpapers";
@@ -51,7 +51,7 @@
   # Caelestia uniquement pour l'utilisateur matth-caelestia
   programs.caelestia = lib.mkIf (config.home.username == "matth-caelestia") {
     enable = true;
-    systemd.enable = true;
+    systemd.enable = false; # Géré via le service UWSM dans configuration.nix
     cli.enable = true;
   };
 
@@ -64,7 +64,12 @@
     ];
   };
 
+  programs.bash.enable = true;
+  programs.fish.enable = true;
+
   programs.starship = {
     enable = true;
+    enableBashIntegration = true;
+    enableFishIntegration = true;
   };
 }

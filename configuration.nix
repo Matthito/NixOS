@@ -1,5 +1,13 @@
-{ config, lib, pkgs, caelestia-shell, ... }:
+{ config, lib, pkgs, serpantinum, caelestia-shell, ... }:
 
+let
+  checkHyprlandUwsm = pkgs.writeShellScript "check-hyprland-uwsm" ''
+    case ":$XDG_CURRENT_DESKTOP:" in
+      *:[Hh]yprland:*) exit 0 ;;
+      *) exit 1 ;;
+    esac
+  '';
+in
 {
   imports =
     [ # Include the results of the hardware scan.
@@ -30,7 +38,6 @@
    console = {
      font = "Lat2-Terminus16";
      keyMap = "fr";
-     # use xkb.options in tty.
    };
   
   environment.shellAliases = {
@@ -42,6 +49,53 @@
   programs.hyprland = {
     enable = true;
     withUWSM = true;
+  };
+  programs.uwsm.enable = true;
+
+  systemd.user.services.caelestia = {
+    description = "Caelestia Shell (UWSM)";
+    after = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    wantedBy = [ "graphical-session.target" ];
+    environment = {
+      QT_QPA_PLATFORM = "wayland";
+    };
+    unitConfig = {
+      ConditionUser = "matth-caelestia";
+    };
+    serviceConfig = {
+      Type = "exec";
+      Slice = "session-graphical.slice";
+      ExecCondition = checkHyprlandUwsm;
+      ExecStart = "${caelestia-shell.packages.${pkgs.stdenv.hostPlatform.system}.with-cli}/bin/caelestia-shell";
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+  };
+
+  # Lance Serpantinum automatiquement via UWSM uniquement pour l'utilisateur matth sous Hyprland
+  systemd.user.services.serpantinum = {
+    description = "Serpantinum Shell (UWSM)";
+    after = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    wantedBy = [ "graphical-session.target" ];
+    environment = {
+      QT_QPA_PLATFORM = "wayland";
+      PATH = lib.mkForce null; # Hérite du PATH de la session utilisateur (hyprctl, apps, etc.)
+    };
+    unitConfig = {
+      ConditionUser = "matth";
+    };
+    serviceConfig = {
+      Type = "exec";
+      Slice = "session-graphical.slice";
+      ExecCondition = checkHyprlandUwsm;
+      ExecStart = "${serpantinum.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/serpantinumd start";
+      Restart = "on-failure";
+      RestartSec = 2;
+      KillMode = "mixed";
+      TimeoutStopSec = "5s";
+    };
   };
  
   programs.fish.enable = true;
@@ -113,13 +167,11 @@
     pulse.enable = true;
   };
 
-  # Enable touchpad support (enabled default in most desktopManager).
   services.libinput.enable = true;
 
-  # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.matthieu = {
     isNormalUser = true;
-    extraGroups = [ "networkmanager" "wheel" ]; # Enable ‘sudo’ for the user.
+    extraGroups = [ "networkmanager" "wheel" ];
     packages = with pkgs; [
       tree
     ];
@@ -147,7 +199,6 @@
   # ];
 
   # Some programs need SUID wrappers, can be configured further or are
-  # started in user sessions.
    programs.mtr.enable = true;
    programs.gnupg.agent = {
      enable = true;
